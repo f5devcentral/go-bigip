@@ -470,7 +470,7 @@ type GtmPoolMembers struct {
 	LimitMaxPpsStatus         string `json:"limitMaxPpsStatus,omitempty"`
 	MemberOrder               int    `json:"memberOrder,omitempty"`
 	Monitor                   string `json:"monitor,omitempty"`
-	Ratio                     int    `json:"ratio,omitempty"`
+	Ratio                     *int   `json:"ratio,omitempty"`
 }
 
 func (b *BigIP) Gtmmonitors() (*Gtmmonitor, error) {
