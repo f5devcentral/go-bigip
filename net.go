@@ -578,6 +578,20 @@ func (b *BigIP) RouteDomains() (*RouteDomains, error) {
 	return &rd, nil
 }
 
+// GetRouteDomain retrieves a route domain by name.
+func (b *BigIP) GetRouteDomain(name string) (*RouteDomain, error) {
+	var rd RouteDomain
+	err, ok := b.getForEntity(&rd, uriNet, uriRouteDomain, name)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, nil
+	}
+
+	return &rd, nil
+}
+
 // CreateRouteDomain adds a new route domain to the BIG-IP system. <vlans> must be separated
 // by a comma, i.e.: "vlan1010, vlan1020".
 func (b *BigIP) CreateRouteDomain(name string, id int, strict bool, vlans string) error {
