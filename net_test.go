@@ -355,6 +355,31 @@ func (s *NetTestSuite) TestRouteDomains() {
 	assert.Equal(s.T(), "0", routes.RouteDomains[0].Name)
 }
 
+func (s *NetTestSuite) TestGetRouteDomain() {
+	s.ResponseFunc = func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{
+  "kind": "tm:net:route-domain:route-domainstate",
+  "name": "0",
+  "partition": "Common",
+  "fullPath": "/Common/0",
+  "generation": 1,
+  "id": 0,
+  "strict": "enabled",
+  "vlans": [
+    "/Common/http-tunnel",
+    "/Common/socks-tunnel"
+  ]
+}`))
+	}
+
+	rd, err := s.Client.GetRouteDomain("0")
+
+	assert.Nil(s.T(), err)
+	assertRestCall(s, "GET", "/mgmt/tm/net/route-domain/0", "")
+	assert.Equal(s.T(), "0", rd.Name)
+	assert.Equal(s.T(), 2, len(rd.Vlans))
+}
+
 func (s *NetTestSuite) TestCreateRouteDomain() {
 	err := s.Client.CreateRouteDomain("name", 1, false, "vlan1,vlan2")
 
