@@ -1,5 +1,7 @@
 package f5teem
 
+import "crypto/x509"
+
 var envList = []string{"production", "staging"}
 var envVar = map[string]interface{}{
 	"published": envList,
@@ -34,6 +36,14 @@ type TeemObject struct {
 	TelemetryType        string
 	TelemetryTypeVersion string
 	ServiceHost          string
+	// InsecureSkipVerify disables TLS certificate verification when reporting
+	// telemetry. AnonymousClient defaults it to true for backward compatibility.
+	// It can be overridden with the TEEM_INSECURE_SKIP_VERIFY environment
+	// variable ("true" or "false") or by setting the field directly.
+	InsecureSkipVerify bool
+	// RootCAs is the set of root certificates used to verify the TEEM server
+	// certificate when InsecureSkipVerify is false. nil uses the system trust store.
+	RootCAs *x509.CertPool
 }
 type clientConfig struct {
 	ClientInfo string

@@ -26,8 +26,14 @@ import (
 	"io/ioutil"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 )
+
+// insecureSkipVerifyEnvVar overrides the default TLS verification behavior.
+// Accepts any value strconv.ParseBool understands; invalid or unset values
+// keep the default (skip verification).
+const insecureSkipVerifyEnvVar = "TEEM_INSECURE_SKIP_VERIFY"
 
 func AnonymousClient(assetInfo AssetInfo, apiKey string) *TeemObject {
 	envTeem, teemServer := getEndpointInfo()
@@ -37,14 +43,23 @@ func AnonymousClient(assetInfo AssetInfo, apiKey string) *TeemObject {
 	serviceHost := teemServer.(map[string]string)["endpoint"]
 	//log.Printf("[INFO]TeemServer:%+v\n", serviceHost)
 	teemClient := TeemObject{
-		assetInfo,
-		apiKey,
-		"",
-		"",
-		serviceHost,
+		ClientInfo:         assetInfo,
+		ApiKey:             apiKey,
+		ServiceHost:        serviceHost,
+		InsecureSkipVerify: insecureSkipVerifyFromEnv(),
 	}
 	//log.Printf("teemClient:%v\n", teemClient)
 	return &teemClient
+}
+
+// insecureSkipVerifyFromEnv returns the TLS skip-verify setting for a new client.
+// Defaults to true when TEEM_INSECURE_SKIP_VERIFY is unset or unparseable.
+func insecureSkipVerifyFromEnv() bool {
+	v, err := strconv.ParseBool(os.Getenv(insecureSkipVerifyEnvVar))
+	if err != nil {
+		return true
+	}
+	return v
 }
 
 func getEndpointInfo() (string, interface{}) {
@@ -87,7 +102,10 @@ func uniqueUUID() string {
 
 func (b *TeemObject) Report(telemetry map[string]interface{}, telemetryType, telemetryTypeVersion string) error {
 	tr := &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}
+		TLSClientConfig: &tls.Config{
+			InsecureSkipVerify: b.InsecureSkipVerify,
+			RootCAs:            b.RootCAs,
+		}}
 	client := &http.Client{Transport: tr}
 	url := fmt.Sprintf("https://%s/ee/v1/telemetry", b.ServiceHost)
 
